@@ -11,6 +11,7 @@ import webSources from '../data/sources.json';
 import { Button, IconButton, Select, Modal, Picker } from './components.jsx';
 import { OriginalViewer, CollegeCards, Controls, schoolOriginal, categoryName } from './references.jsx';
 import './original-site.css';
+import './workspace-compact.css';
 
 const { emptySlots, cleanWorkspace, cleanDraft, updateDraftSlots, updateDraftProfile, matchesLanguage, idsFromSlots, moveSlot, getScoreInversions, validateWebProfile, validateWorkspace, exportCsv } = workspace;
 const DRAFT_KEY = 'jiangsu-transfer-web-draft-v1', RECORD_KEY = 'jiangsu-transfer-web-records-v1';
@@ -37,10 +38,19 @@ function MajorDetails({ major, onClose, onOriginal }) {
   return <Modal title={`${m.college} · ${m.major}`} onClose={onClose}><dl className="detail-list"><div><dt>专业代码</dt><dd>{m.majorCode}</dd></div><div><dt>2026 计划</dt><dd>{m.plan} 人</dd></div><div><dt>学费 / 年</dt><dd>{m.tuition ? `${m.tuition.toLocaleString()} 元` : '—'}</dd></div><div><dt>外语要求</dt><dd>{m.language}</dd></div>{m.requirement && <div><dt>专科专业要求</dt><dd>{m.requirement}</dd></div>}{m.note && <div><dt>备注</dt><dd>{m.note}</dd></div>}</dl><div className="modal-actions">{[2026, 2025].map(year => { const entry = schoolOriginal(year, m.collegeCode); return entry && <Button key={year} icon={FileText} onClick={() => onOriginal(entry)}>{year} 原表</Button>; })}</div></Modal>;
 }
 
-function CutoffCell({ year, score = '—', plan, slot, original, onOpen }) {
-  const content = year === 2026 ? <><strong>{score}</strong><span>/</span><b>{plan}</b></> : score;
+function CutoffCell({ year, score = '—', plan, change = '—', slot, original, onOpen }) {
+  const difference = change === '—' ? null : Number(change);
+  const trend = difference > 0 ? 'rising' : difference < 0 ? 'falling' : 'steady';
+  const descriptionId = `cutoff-${slot}-${year}`;
+  const content = <span className="cutoff-content" id={descriptionId}>
+    <span className="cutoff-score"><span className="cutoff-year">{year % 100}年</span><strong>{score}</strong></span>
+    {plan != null && <span className="cutoff-meta">
+      <span>计划 {plan}</span>
+      {difference != null && <span className={`cutoff-change ${trend}`} title="2026 年较 2025 年的投档分变化">{change}</span>}
+    </span>}
+  </span>;
   return <div className={year === 2025 ? 'line-cell previous' : 'line-cell'}>
-    {onOpen ? <button type="button" aria-label={`查看${slot}志愿${year}原表`} disabled={!original} onClick={() => onOpen(original)}>{content}</button> : <span>—</span>}
+    {onOpen ? <button type="button" aria-label={`查看${slot}志愿${year}原表`} aria-describedby={descriptionId} disabled={!original} onClick={() => onOpen(original)}>{content}</button> : content}
   </div>;
 }
 
@@ -137,7 +147,6 @@ function App() {
     </div></header>
     <main ref={mainRef} className="main">{tab === 'workspace' && <><ScoreForm profile={profile} foreignValue={foreignValue} converted={converted} onChange={updateProfile} />{error && <p className="input-error" role="alert">{error}</p>}
       <section className="glass preference-panel" aria-label="志愿表"><div className="preference-table">
-        <div className="preference-columns table-head"><span>志愿</span><span>院校</span><span>专业</span><span>26 投档 / 计划</span><span>25 投档</span><span>调整</span></div>
         {slots.map((slot, index) => {
         const letter = letters[index];
         const major = catalog.find(slot.id);
@@ -162,7 +171,7 @@ function App() {
             </button>
             {major && <IconButton icon={Info} label={`${letter}志愿专业条件`} onClick={() => setDetail(major)} />}
           </div>
-          <CutoffCell year={2026} slot={letter} score={cutoff?.line2026} plan={cutoff?.plan}
+          <CutoffCell year={2026} slot={letter} score={cutoff?.line2026} plan={cutoff?.plan} change={cutoff?.change}
             original={major && schoolOriginal(2026, major.collegeCode)} onOpen={openOriginal} />
           <CutoffCell year={2025} slot={letter} score={cutoff?.line2025}
             original={major && schoolOriginal(2025, major.collegeCode)} onOpen={openOriginal} />

@@ -62,7 +62,7 @@ test('实际网页数字输入可逐字编辑，整数折算及时更新且保�
   assert.deepEqual(JSON.parse(localStorage.getItem(RECORD_KEY)), records);
 }));
 
-test('原版志愿表保留各列及两年投档分和计划人数', async () => {
+test('志愿表隐藏表头并保留各列，按两年实际投档分显示计划及涨跌', async () => {
   const slots = emptySlots();
   const cases = [
     ['c2155e7ea4e7', '410', '404', '+6', 'rising'],
@@ -73,15 +73,18 @@ test('原版志愿表保留各列及两年投档分和计划人数', async () =>
   cases.forEach(([id], index) => { slots[index] = { id, collegeCode: catalog.find(id).collegeCode }; });
 
   await withApp(async ({ click }) => {
-    assert.ok(document.querySelector('.preference-table .table-head'));
+    assert.equal(document.querySelector('.preference-table .table-head'), null);
     const rows = [...document.querySelectorAll('.preference-row')];
     assert.equal(rows.length, 8);
     assert.ok(rows.every(row => row.children.length === 6));
     cases.forEach(([id, latest, previous, difference, trend], index) => {
       const row = rows[index];
       assert.equal(row.querySelector('.line-cell:not(.previous) strong').textContent, latest);
-      assert.equal(row.querySelector('.line-cell.previous').textContent, previous);
-      assert.equal(row.querySelector('.line-cell b').textContent, String(catalog.find(id).plan));
+      assert.equal(row.querySelector('.line-cell.previous strong').textContent, previous);
+      assert.match(row.querySelector('.cutoff-meta').textContent, new RegExp(`计划 ${catalog.find(id).plan}`));
+      const indicator = row.querySelector('.cutoff-change');
+      assert.equal(indicator?.textContent ?? null, difference);
+      if (trend) assert.ok(indicator.classList.contains(trend));
     });
     assert.equal(rows[4].querySelector('.cutoff-change'), null);
     await click(document.querySelector('[aria-label="查看A志愿2026原表"]'));
