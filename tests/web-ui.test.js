@@ -82,14 +82,33 @@ test('志愿表隐藏表头并保留各列，按两年实际投档分显示计�
       assert.equal(row.querySelector('.line-cell:not(.previous) strong').textContent, latest);
       assert.equal(row.querySelector('.line-cell.previous strong').textContent, previous);
       assert.match(row.querySelector('.cutoff-meta').textContent, new RegExp(`计划 ${catalog.find(id).plan}`));
-      const indicator = row.querySelector('.cutoff-change');
+      const indicator = row.querySelector('.cutoff-score strong + .cutoff-change');
+      assert.equal(row.querySelector('.cutoff-meta .cutoff-change'), null);
+      assert.equal(row.querySelector('.cutoff-meta .plan-change').textContent, ['持平', '+10', '+65', '持平'][index]);
       assert.equal(indicator?.textContent ?? null, difference);
       if (trend) assert.ok(indicator.classList.contains(trend));
     });
     assert.equal(rows[4].querySelector('.cutoff-change'), null);
+    assert.equal(rows[4].querySelector('.plan-change'), null);
     await click(document.querySelector('[aria-label="查看A志愿2026原表"]'));
     assert.ok(document.querySelector('.original-paper img').getAttribute('src').includes('/2026-'));
   }, { profile: { ...DEFAULT_PROFILE, category: '财经类', total: '420' }, slots });
+});
+
+test('分差和计划增减分别跟随分数和计划，调整顺序后仍与专业对应', async () => {
+  const slots = emptySlots();
+  slots[0] = { collegeCode: '1131', id: 'c8f6fa437ffd' };
+  slots[1] = { collegeCode: '1128', id: 'cb8ba948061e' };
+  await withApp(async ({ click }) => {
+    const rows = document.querySelectorAll('.preference-row');
+    assert.equal(rows[0].querySelector('.cutoff-score .rising').textContent, '+5');
+    assert.equal(rows[0].querySelector('.cutoff-meta .expanded').textContent, '+30');
+    assert.equal(rows[1].querySelector('.cutoff-meta .reduced').textContent, '-8');
+    await click(document.querySelector('[aria-label="下移A志愿"]'));
+    assert.equal(rows[0].querySelector('.cutoff-meta .reduced').textContent, '-8');
+    await click(document.querySelector('[aria-label="B志愿专业条件"]'));
+    assert.match(document.querySelector('.detail-list').textContent, /2026 计划50 人/);
+  }, { profile: { ...DEFAULT_PROFILE, category: '财经类' }, slots });
 });
 
 test('分数倒挂仅标记后位院校专业，调整顺序与移除前项会实时更新', async () => {
@@ -413,7 +432,8 @@ test('2027 新增院校无历史分数也可填，计划人数与投档线分开
     await click(document.querySelector('.picker-option'));
     assert.equal(document.querySelector('[aria-label="A志愿选择专业"]').textContent, '装备智能化技术');
     assert.equal(document.querySelector('.cutoff-score strong').textContent, '—');
-    assert.equal(document.querySelector('.cutoff-meta').textContent, '27计划 80');
+    assert.equal(document.querySelector('.cutoff-meta > span').textContent, '27计划 80');
+    assert.equal(document.querySelector('.cutoff-meta .plan-change.new').textContent, '新增');
     await click(document.querySelector('[aria-label="A志愿专业条件"]'));
     assert.match(document.querySelector('.detail-list').textContent, /2027 计划80 人/);
   }, { profile: { ...DEFAULT_PROFILE, category: '机械工程类', total: '380' }, slots: emptySlots() });

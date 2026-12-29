@@ -50,10 +50,18 @@
 .cutoff-year { font-size: 13px; font-weight: 400; }
 .cutoff-score > strong { font: 700 22px/1.2 'Segoe UI', Arial, sans-serif; }
 .previous .cutoff-score > strong { font-size: 19px; }
-.cutoff-meta { justify-content: space-between; gap: 7px; font-size: 12px; font-weight: 400; }
-.cutoff-change { font-weight: 700; }
+.cutoff-meta { font-size: 12px; font-weight: 400; }
+.cutoff-change, .plan-change {
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
 .cutoff-change.rising { color: #b13d4b; }
 .cutoff-change.falling { color: #28714d; }
+.plan-change.expanded { color: #0864b1; }
+.plan-change.reduced { color: #ad4900; }
+.plan-change.new { color: #6451ae; }
+.plan-change.steady, .cutoff-change.steady { color: #526e83; }
 .row-actions { gap: 0; }
 .row-actions .icon-button { width: 28px; height: 30px; padding: 5px; }
 
@@ -74,6 +82,12 @@
   .cutoff-score > strong { font-size: 21px; }
   .previous .cutoff-score > strong { font-size: 19px; }
   .preference-row > .row-actions .icon-button { width: 29px; }
+}
+
+@media (max-width: 350px) {
+  .preference-row > .line-cell:not(.previous) { padding-left: 0; }
+  .cutoff-score, .cutoff-meta { gap: 3px; }
+  .cutoff-year, .cutoff-change, .plan-change { font-size: 12px; }
 }
 
 @media print {
