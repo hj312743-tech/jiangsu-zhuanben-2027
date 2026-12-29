@@ -48,8 +48,8 @@ function previousPlan({ collegeCode, category, major }) {
 function PlanChange({ plan, previous }) {
   const delta = plan - previous;
   const trend = !previous ? 'new' : delta > 0 ? 'expanded' : delta < 0 ? 'reduced' : 'steady';
-  const text = !previous ? '新增' : delta > 0 ? `+${delta}` : delta < 0 ? String(delta) : '持平';
-  const description = previous ? `2026 年计划 ${previous} 人，2027 年${delta ? (delta > 0 ? '扩招' : '缩招') + Math.abs(delta) + ' 人' : '持平'}` : '2027 年新增招生计划';
+  const text = !previous ? '新增' : delta > 0 ? `扩招${delta}人` : delta < 0 ? `缩招${-delta}人` : '持平';
+  const description = previous ? `2026 年计划 ${previous} 人，2027 年${text}` : '2027 年新增招生计划';
   return <span className={`plan-change ${trend}`} title={description} aria-label={description}>{text}</span>;
 }
 

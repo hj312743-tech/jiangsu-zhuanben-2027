@@ -84,7 +84,7 @@ test('志愿表隐藏表头并保留各列，按两年实际投档分显示计�
       assert.match(row.querySelector('.cutoff-meta').textContent, new RegExp(`计划 ${catalog.find(id).plan}`));
       const indicator = row.querySelector('.cutoff-score strong + .cutoff-change');
       assert.equal(row.querySelector('.cutoff-meta .cutoff-change'), null);
-      assert.equal(row.querySelector('.cutoff-meta .plan-change').textContent, ['持平', '+10', '+65', '持平'][index]);
+      assert.equal(row.querySelector('.cutoff-meta .plan-change').textContent, ['持平', '扩招10人', '扩招65人', '持平'][index]);
       assert.equal(indicator?.textContent ?? null, difference);
       if (trend) assert.ok(indicator.classList.contains(trend));
     });
@@ -102,12 +102,12 @@ test('分差和计划增减分别跟随分数和计划，调整顺序后仍与�
   await withApp(async ({ click }) => {
     const rows = document.querySelectorAll('.preference-row');
     assert.equal(rows[0].querySelector('.cutoff-score .rising').textContent, '+5');
-    assert.equal(rows[0].querySelector('.cutoff-meta .expanded').textContent, '+30');
-    assert.equal(rows[1].querySelector('.cutoff-meta .reduced').textContent, '-8');
+    assert.equal(rows[0].querySelector('.cutoff-meta .expanded').textContent, '扩招30人');
+    assert.equal(rows[1].querySelector('.cutoff-meta .reduced').textContent, '缩招8人');
     await click(document.querySelector('[aria-label="下移A志愿"]'));
-    assert.equal(rows[0].querySelector('.cutoff-meta .reduced').textContent, '-8');
+    assert.equal(rows[0].querySelector('.cutoff-meta .reduced').textContent, '缩招8人');
     await click(document.querySelector('[aria-label="B志愿专业条件"]'));
-    assert.match(document.querySelector('.detail-list').textContent, /2026 计划50 人/);
+    assert.match(document.querySelector('.detail-list').textContent, /扩招30人.*2026 计划50 人/);
   }, { profile: { ...DEFAULT_PROFILE, category: '财经类' }, slots });
 });
 

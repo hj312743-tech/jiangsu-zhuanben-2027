@@ -23,7 +23,7 @@
 
 .preference-panel { padding: 8px 12px 0; }
 .preference-columns {
-  grid-template-columns: 44px minmax(0, 1.08fr) minmax(0, 1fr) 104px 82px 84px;
+  grid-template-columns: 44px minmax(0, 1.08fr) minmax(0, 1fr) 128px 76px 84px;
   min-width: 0;
   gap: 8px;
 }
@@ -56,12 +56,11 @@
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
-.cutoff-change.rising { color: #b13d4b; }
-.cutoff-change.falling { color: #28714d; }
-.plan-change.expanded { color: #0864b1; }
-.plan-change.reduced { color: #ad4900; }
+.cutoff-change { color: #0864b1; }
+.plan-change.expanded { color: #bf3546; }
+.plan-change.reduced { color: #167346; }
 .plan-change.new { color: #6451ae; }
-.plan-change.steady, .cutoff-change.steady { color: #526e83; }
+.plan-change.steady { color: #526e83; }
 .row-actions { gap: 0; }
 .row-actions .icon-button { width: 28px; height: 30px; padding: 5px; }
 
@@ -84,14 +83,29 @@
   .preference-row > .row-actions .icon-button { width: 29px; }
 }
 
-@media (max-width: 350px) {
-  .preference-row > .line-cell:not(.previous) { padding-left: 0; }
+@media (max-width: 390px) {
+  .preference-table > .preference-row.preference-columns {
+    grid-template-columns: 26px minmax(0, 1fr) 66px 88px;
+    column-gap: 5px;
+  }
+  .preference-row > .line-cell { padding-left: 0; }
   .cutoff-score, .cutoff-meta { gap: 3px; }
-  .cutoff-year, .cutoff-change, .plan-change { font-size: 12px; }
+  .cutoff-year { font-size: 12px; }
+}
+
+@media (max-width: 350px) {
+  .preference-panel { padding-inline: 6px; }
+  .preference-table > .preference-row.preference-columns {
+    grid-template-columns: 26px minmax(0, 1fr) 62px 78px;
+    column-gap: 4px;
+    padding-inline: 6px;
+  }
+  .preference-row > .row-actions .icon-button { width: 26px; }
+  .previous .cutoff-score > strong { font-size: 17px; }
 }
 
 @media print {
   .header-inner { overflow: visible; }
   .score-form { overflow: visible; }
-  .preference-columns { grid-template-columns: 35px 1.3fr 1.1fr 104px 82px 0; }
+  .preference-columns { grid-template-columns: 35px 1.3fr 1.1fr 128px 76px 0; }
 }
